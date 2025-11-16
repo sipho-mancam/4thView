@@ -28,7 +28,8 @@ PitchViewScene::PitchViewScene(QRect sceneRect)
 void PitchViewScene::init()
 {
 	currentClickedId = -1;
-	__draw_soccer_background();
+	//__draw_soccer_background();
+	__draw_cricket_background();
 }
 
 void PitchViewScene::update()

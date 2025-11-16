@@ -32,8 +32,10 @@ int main()
     while (!existFlag)
     {
 		json message = trackConsumer.waitForMessage();
+
         if (!message.empty())
         {
+           // std::cout << message << std::endl;
             long long elapsedTime = std::chrono::duration_cast<std::chrono::seconds>(execTimeEnd - execTimeStart).count();
             if (elapsedTime >= 1)
             {
@@ -42,7 +44,7 @@ int main()
                 //KEvents::kEventsLogger->info("Frame rate:{} fps ... elapsed Time:{} seconds.", frameRate, elapsedTime);
                 frameCounter = 0;
             }
-
+			
             KEvents::Event e;
             e.setEventType(KEvents::EventType::E_INPUT);
             e.setEventName(EN_STREAM_DATA);

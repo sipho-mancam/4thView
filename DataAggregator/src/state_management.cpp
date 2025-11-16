@@ -108,7 +108,6 @@ json StateManager::updateTrackData(json frame)
 	if (frame["stream_type"] == KEvents::STREAM_TYPES::TRACKER)
 	{
 		json& tracks = frame["tracks"];
-
 		// 1. Append Plotted Players
 		for (auto& player : plottedPlayers)
 		{
@@ -118,7 +117,13 @@ json StateManager::updateTrackData(json frame)
 		for (auto& track : tracks)
 		{
 			try {
-				int trackId = track["track_id"];
+				if (!track.contains("track_id"))
+					continue;
+
+				int trackId = track["track_id"].get<int>();
+				if (!trackId)
+					continue;
+
 				if (playerHighlight.contains(trackId))
 				{
 					track["highlight"] = true;
@@ -146,17 +151,37 @@ json StateManager::updateTrackData(json frame)
 					pos["activate"] = true;
 					track["position"] = pos;
 				}
+				//if (track.contains("kicker"))
+				//{
+				//	json kickerData = track["kicker"];
+				//	if (kickerData["set"] == true)
+				//	{
+				//		kickerObject["id"] = trackId;
+				//		kickerObject["coordinates"] = track["coordinates"];
+				//		kickerObject["side_coordinates"] = kickerData["sideCoordinates"];
+				//		kickerObject["team"] = track["mode"];
 
-				processedTracks.push_back(track);
+				//		//std::cout << track["mode"] << std::endl;
+				//		__calculateKickerAngleToGoal();	
+				//	}
+				//}
+				//else {
+				{
+					processedTracks.push_back(track);
+				}
+				
 			}
 			catch (json::type_error& te) {
+				//std::cout << "Error Parsing Tracking data: " << te.what() << std::endl;
 				
 			}
 			catch (std::exception& ex) {
-
+				std::cout << "Error Occured: " << ex.what() << std::endl;
 			}	
 		}
 		frame["tracks"] = processedTracks;
+
+		std::cout << "Processed Tracks: " << processedTracks.size() << std::endl;
 
 		//4. Append Distance information
 		if (!distances.empty())
@@ -191,7 +216,7 @@ json StateManager::updateTrackData(json frame)
 					std::vector<double> coord1 = t1["coordinates"];
 					std::vector<double> coord2 = t2["coordinates"];
 					double dist = sqrt(pow((coord1[0] - coord2[0])*fieldWidth, 2) + pow((coord1[1] - coord2[1])*fieldHeight, 2));
-					distData["distance"] = dist;
+					distData["distance"] = (dist);
 					distData["objectId"] = distId;
 					computedDistances.push_back(distData);
 				}
@@ -207,7 +232,8 @@ json StateManager::updateTrackData(json frame)
 			std::vector<double> coordinates = kickerObject["coordinates"];
 			std::vector<double> sideCoordinates = kickerObject["side_coordinates"];
 			double dist = sqrt(pow((coordinates[0] - sideCoordinates[0]) * fieldWidth, 2) + pow((coordinates[1] - sideCoordinates[1]) * fieldHeight, 2));
-			kickerObject["distance"] = dist;
+			kickerObject["distance"] = (dist);
+			//std::cout << kickerObject << std::endl;
 		}
 
 		frame["kicker"] = kickerObject;
